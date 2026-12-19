@@ -47,6 +47,36 @@
     }
     .hidden { display: none; }
     a { color: #ff3333; }
+
+    #options {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+button.img-btn {
+  padding: 6px;
+  background: #1a1a1a;
+  border: 1px solid #444;
+  line-height: 0;
+}
+button.img-btn img {
+  width: 220px;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+button.img-btn:disabled {
+  opacity: 0.25;
+  filter: grayscale(100%);
+  cursor: not-allowed;
+}
+#question-image {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  margin-bottom: 16px;
+}
   </style>
 </head>
 <body>
@@ -59,14 +89,14 @@
 
   <!-- 2. Экран вопроса -->
   <div id="quiz-screen" class="container hidden">
-    <h2 id="question-text"></h2>
-    <div id="options"></div>
-  </div>
+  <h2 id="question-text"></h2>
+  <img id="question-image" class="hidden" src="faceless.jpg" alt="">
+  <div id="options"></div>
+</div>
 
   <!-- 3. Финальный экран -->
   <div id="end-screen" class="container hidden">
-    <p>Доступ разрешён.</p>
-    <a href="https://t.me/твоя_ссылка_или_следующий_этап" target="_blank">Перейти далее</a>
+    <p>Задай вопрос: "Что случилось с Андреем?"</p>
   </div>
 
   <!-- Оверлей видео-скримера -->
@@ -77,14 +107,75 @@
   <script>
     const questions = [
       {
-        text: "Вопрос 1: Какая дверь открыта?",
+        text: "Имя Бахытбека в маске?",
         options: [
-          { label: "Левая", correct: false },
-          { label: "Правая", correct: true }
+          { label: "Альберт", correct: false },
+          { label: "Бахытбек", correct: true }
         ]
       },
       {
-        text: "Вопрос 2: Ты уверен, что ты здесь один?",
+        text: "Следят ли за тобой?",
+        options: [
+          { label: "Да", correct: true },
+          { label: "Нет", correct: false }
+        ]
+      },
+      {
+        text: "Кто встретил свою судьбу первым?",
+        options: [
+          { image: "cool.jpg", correct: false },
+          { image: "ng.jpg", correct: true }
+        ]
+      },
+      {
+        text: "Заслужил ли он этого?",
+        image: "faceless.jpg",
+        options: [
+          { label: "Да", correct: true },
+          { label: "Да", correct: true }
+        ]
+      },
+      {
+        text: "Кем является Кул?",
+        options: [
+          { label: "Ютубер", correct: false },
+          { label: "Самовлюбленный лицемерный урод которому просто повезло и теперь он насмехается над тем кто ниже его по статусу", correct: true }
+        ]
+      },
+      {
+        text: "Кем является Бахытбек Новогодняя версия?",
+        options: [
+          { label: "Идиот", correct: true },
+          { label: "Урод", correct: true }
+        ]
+      },
+      {
+        text: "Кем явлется Андрей?",
+        options: [
+          { label: "Самоубица", correct: true },
+          { label: "Самоубийца", correct: true }
+        ]
+      },
+      {
+        text: "В безопасности ли ты?",
+        options: [
+          { label: "Да", correct: false },
+          { label: "Нет", correct: true }
+        ]
+      },
+      {
+        text: "Зачем ты здесь?",
+        options: [
+          { label: "Выяснить что произошло", correct: true },
+          { label: "Просто так", correct: false },
+          { label: "Стать следующей жервтой", correct: true },
+          { label: "Понять Бахытбека в маске", correct: true },
+          { label: "Спасти ребят", correct: false },
+          { label: "Помочь", correct: true }
+        ]
+      },
+      {
+        text: "Желаешь ли ты продолжить расследование?",
         options: [
           { label: "Да", correct: true },
           { label: "Нет", correct: false }
@@ -117,18 +208,40 @@
     }
 
     function showQuestion() {
-      const q = questions[current];
-      document.getElementById('question-text').textContent = q.text;
-      const optionsDiv = document.getElementById('options');
-      optionsDiv.innerHTML = '';
+  const q = questions[current];
+  document.getElementById('question-text').textContent = q.text;
+  const qImg = document.getElementById('question-image');
+if (q.image) {
+  qImg.src = q.image;
+  qImg.classList.remove('hidden');
+} else {
+  qImg.classList.add('hidden');
+  qImg.src = '';
+}
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
 
-      q.options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.textContent = opt.label;
-        btn.onclick = () => handleAnswer(opt.correct, btn);
-        optionsDiv.appendChild(btn);
-      });
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+
+    if (opt.image) {
+      btn.className = 'img-btn';
+      const img = document.createElement('img');
+      img.src = opt.image;
+      img.alt = opt.label || '';
+      btn.appendChild(img);
     }
+
+    if (opt.label) {
+      const span = document.createElement('span');
+      span.textContent = opt.label;
+      btn.appendChild(span);
+    }
+
+    btn.onclick = () => handleAnswer(opt.correct, btn);
+    optionsDiv.appendChild(btn);
+  });
+}
 
     function handleAnswer(isCorrect, btn) {
       if (isCorrect) {
