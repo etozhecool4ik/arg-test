@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>...</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      font-family: monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      text-align: center;
+    }
+    .container { max-width: 600px; padding: 20px; }
+    button {
+      background: #1a1a1a;
+      color: #e0e0e0;
+      border: 1px solid #444;
+      padding: 12px 24px;
+      margin: 10px;
+      font-family: monospace;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #333; }
+    button:disabled { opacity: 0.2; cursor: not-allowed; text-decoration: line-through; }
+
+    /* Оверлей видео-скримера */
+    #screamer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+    }
+    #screamer-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* заполняет весь экран без чёрных полос */
+    }
+    .hidden { display: none; }
+    a { color: #ff3333; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Стартовый экран (нужен, чтобы браузер разрешил звук у видео) -->
+  <div id="start-screen" class="container">
+    <p>ДОСТУП ОГРАНИЧЕН. Включите звук.</p>
+    <button onclick="startQuiz()">НАЧАТЬ</button>
+  </div>
+
+  <!-- 2. Экран вопроса -->
+  <div id="quiz-screen" class="container hidden">
+    <h2 id="question-text"></h2>
+    <div id="options"></div>
+  </div>
+
+  <!-- 3. Финальный экран -->
+  <div id="end-screen" class="container hidden">
+    <p>Доступ разрешён.</p>
+    <a href="https://t.me/твоя_ссылка_или_следующий_этап" target="_blank">Перейти далее</a>
+  </div>
+
+  <!-- Оверлей видео-скримера -->
+  <div id="screamer">
+    <video id="screamer-video" src="screamer.mp4" preload="auto" playsinline></video>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "Вопрос 1: Какая дверь открыта?",
+        options: [
+          { label: "Левая", correct: false },
+          { label: "Правая", correct: true }
+        ]
+      },
+      {
+        text: "Вопрос 2: Ты уверен, что ты здесь один?",
+        options: [
+          { label: "Да", correct: true },
+          { label: "Нет", correct: false }
+        ]
+      }
+    ];
+
+    let current = 0;
+    const screamerDiv = document.getElementById('screamer');
+    const screamerVideo = document.getElementById('screamer-video');
+
+    // Скрываем скример, как только видео доиграло до конца
+    screamerVideo.addEventListener('ended', () => {
+      screamerDiv.style.display = 'none';
+      screamerVideo.currentTime = 0;
+    });
+
+    function startQuiz() {
+      // "Прогреваем" видео при первом клике, чтобы браузер дал разрешение на звук
+      screamerVideo.muted = true;
+      screamerVideo.play().then(() => {
+        screamerVideo.pause();
+        screamerVideo.currentTime = 0;
+        screamerVideo.muted = false;
+      }).catch(() => {});
+
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[current];
+      document.getElementById('question-text').textContent = q.text;
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt.label;
+        btn.onclick = () => handleAnswer(opt.correct, btn);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(isCorrect, btn) {
+      if (isCorrect) {
+        current++;
+        if (current < questions.length) {
+          showQuestion();
+        } else {
+          document.getElementById('quiz-screen').classList.add('hidden');
+          document.getElementById('end-screen').classList.remove('hidden');
+        }
+      } else {
+        triggerScreamer();
+        // Оставляем только правильный вариант (или замени на btn.remove(), чтобы кнопка исчезла совсем)
+        btn.disabled = true;
+      }
+    }
+
+    function triggerScreamer() {
+      screamerDiv.style.display = 'flex';
+      screamerVideo.currentTime = 0;
+      screamerVideo.muted = false;
+      screamerVideo.play().catch(() => {
+        // На случай, если видео не загрузилось или браузер заблокировал воспроизведение
+        screamerDiv.style.display = 'none';
+      });
+    }
+  </script>
+</body>
+</html>
