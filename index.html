@@ -77,6 +77,20 @@ button.img-btn:disabled {
   object-fit: contain;
   margin-bottom: 16px;
 }
+
+/* Плавное парение и лёгкое покачивание */
+.floating {
+  animation: floatHead 3s ease-in-out infinite;
+  pointer-events: none; /* чтобы не мешала нажимать на кнопки, если подлетит близко */
+}
+
+@keyframes floatHead {
+  0%   { transform: translate(0, 0) rotate(-3deg); }
+  25%  { transform: translate(12px, -18px) rotate(3deg); }
+  50%  { transform: translate(0, -28px) rotate(-2deg); }
+  75%  { transform: translate(-12px, -14px) rotate(4deg); }
+  100% { transform: translate(0, 0) rotate(-3deg); }
+}
   </style>
 </head>
 <body>
@@ -158,7 +172,8 @@ button.img-btn:disabled {
       },
       {
         text: "Кем является Бахытбек в маске?",
-        image: "normalmask.jpg",
+        image: "normalmask.png",
+        floating: true,
         options: [
           { label: "Красавчик", correct: false },
           { label: "Дурак", correct: false },
@@ -172,7 +187,8 @@ button.img-btn:disabled {
       },
       {
         text: "В безопасности ли ты?",
-        image: "updmask.jpg",
+        image: "updmask.png",
+        floating: true,
         options: [
           { label: "Да", correct: false },
           { label: "Нет", correct: true }
@@ -180,7 +196,8 @@ button.img-btn:disabled {
       },
       {
         text: "Зачем ты здесь?",
-        image: "entitymask.jpg",
+        image: "entitymask.png",
+        floating: true,
         options: [
           { label: "Выяснить что произошло", correct: true },
           { label: "Просто так", correct: false },
@@ -192,7 +209,8 @@ button.img-btn:disabled {
       },
       {
         text: "Хочешь ты ли меня увидеть?",
-        image: "noeyesmask.jpg",
+        image: "noeyesmask.png",
+        floating: true,
         options: [
           { label: "Да", correct: true },
           { label: "Да", correct: true }
@@ -200,7 +218,9 @@ button.img-btn:disabled {
       },
       {
         text: "Я урод",
-        image: "uglymask.jpg",
+        image: "uglymask.png",
+        floating: true,
+        delay: 5000,
         options: [
           { label: "Да", correct: true }
         ]
@@ -241,16 +261,27 @@ button.img-btn:disabled {
     function showQuestion() {
   const q = questions[current];
   document.getElementById('question-text').textContent = q.text;
+
+  // Картинка вопроса + анимация полёта
   const qImg = document.getElementById('question-image');
-if (q.image) {
-  qImg.src = q.image;
-  qImg.classList.remove('hidden');
-} else {
-  qImg.classList.add('hidden');
-  qImg.src = '';
-}
+  if (q.image) {
+    qImg.src = q.image;
+    qImg.classList.remove('hidden');
+    if (q.floating) {
+      qImg.classList.add('floating');
+    } else {
+      qImg.classList.remove('floating');
+    }
+  } else {
+    qImg.classList.add('hidden');
+    qImg.classList.remove('floating');
+    qImg.src = '';
+  }
+
+  // Кнопки ответов
   const optionsDiv = document.getElementById('options');
   optionsDiv.innerHTML = '';
+  const buttons = [];
 
   q.options.forEach(opt => {
     const btn = document.createElement('button');
@@ -271,7 +302,16 @@ if (q.image) {
 
     btn.onclick = () => handleAnswer(opt.correct, btn);
     optionsDiv.appendChild(btn);
+    buttons.push(btn);
   });
+
+  // Если у вопроса задана задержка — блокируем все кнопки на это время
+  if (q.delay) {
+    buttons.forEach(btn => btn.disabled = true);
+    setTimeout(() => {
+      buttons.forEach(btn => btn.disabled = false);
+    }, q.delay);
+  }
 }
 
     function handleAnswer(isCorrect, btn) {
